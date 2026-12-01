@@ -1,0 +1,11 @@
+const assert = require("assert");
+const T = require("../docs/decode.js");
+const run = (h) => T.decode(T.parseInput(h));
+assert.deepStrictEqual(run("2e01e803000000000000"), { instruction: "PermissionedBurn.Burn", args: { amount: 1000 } });
+assert.deepStrictEqual(run("2e02e80300000000000006").args, { amount: 1000, decimals: 6 });
+assert.strictEqual(run("2c01").instruction, "Pausable.Pause");
+assert.strictEqual(run("2e00" + "00".repeat(32)).args.authority, "1".repeat(32));
+assert.strictEqual(run("0c0900000000000000" + "06").instruction, "TransferChecked");
+assert.throws(() => run("2e0101"), /expected 10 bytes/);
+assert.throws(() => run("zz"), /neither hex nor base64/);
+console.log("js ok");

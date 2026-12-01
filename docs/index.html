@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>token2022-decode: read Solana Token-2022 instruction data</title>
+<meta name="description" content="Paste Token-2022 instruction data as hex or base64 and see which instruction it is and its arguments. Covers PermissionedBurn, Pausable and the core token instructions. Runs in your browser.">
+<link rel="canonical" href="https://gerardrecinto.github.io/token2022-decode/">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#14151a;--mut:#5b6070;--card:#f4f5f8;--acc:#6a3de8;--bd:#d9dce5}
+@media (prefers-color-scheme:dark){:root{--bg:#0e0f14;--fg:#eceef4;--mut:#9aa0b2;--card:#171923;--acc:#a58bff;--bd:#2a2d3b}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+main{max-width:760px;margin:0 auto;padding:48px 20px 80px}
+h1{font-size:2rem;margin:0 0 8px;letter-spacing:-.02em}p.lead{color:var(--mut);margin:0 0 28px}
+textarea{width:100%;min-height:92px;padding:12px;font:14px ui-monospace,monospace;background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:8px}
+button{margin:10px 8px 0 0;padding:8px 14px;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:8px;cursor:pointer;font:inherit}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+pre{padding:14px;background:var(--card);border:1px solid var(--bd);border-radius:8px;overflow:auto;min-height:60px;font-size:14px}
+.err{color:#d6336c}a{color:var(--acc)}footer{margin-top:40px;color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>token2022-decode</h1>
+<p class="lead">Paste Solana Token-2022 instruction data as hex or base64. See which instruction it is and what it carries. Nothing leaves your browser.</p>
+<label for="in" hidden>Instruction data</label>
+<textarea id="in" spellcheck="false" placeholder="2e01e803000000000000"></textarea>
+<div>
+<button data-ex="2e01e803000000000000">PermissionedBurn.Burn</button>
+<button data-ex="2e02e80300000000000006">PermissionedBurn.BurnChecked</button>
+<button data-ex="2c01">Pausable.Pause</button>
+<button data-ex="0c0900000000000000 06">TransferChecked</button>
+</div>
+<h2>Result</h2>
+<pre id="out" aria-live="polite">Paste data above.</pre>
+<footer>Source and CLI: <a href="https://github.com/gerardrecinto/token2022-decode">github.com/gerardrecinto/token2022-decode</a>. Layouts follow the <code>pinocchio-token-2022</code> crate.</footer>
+</main>
+<script src="decode.js"></script>
+<script>
+const i=document.getElementById("in"),o=document.getElementById("out");
+function run(){const v=i.value.trim();if(!v){o.className="";o.textContent="Paste data above.";return}
+try{o.className="";o.textContent=JSON.stringify(Token2022Decode.decode(Token2022Decode.parseInput(v)),null,2)}
+catch(e){o.className="err";o.textContent="error: "+e.message}}
+i.addEventListener("input",run);
+document.querySelectorAll("button").forEach(b=>b.onclick=()=>{i.value=b.dataset.ex;run()});
+</script>
+</body>
+</html>
