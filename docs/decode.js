@@ -29,6 +29,10 @@
     if (/^[A-Za-z0-9+/]*={0,2}$/.test(s) && s.length % 4 === 0) return Uint8Array.from(atob(s), c => c.charCodeAt(0));
     throw new Error("input is neither hex nor base64");
   }
+  function u64(d, off) {
+    const n = new DataView(d.buffer, d.byteOffset).getBigUint64(off, true);
+    return n <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(n) : n.toString();
+  }
   function amount(d, off, dec) {
     const size = off + 8 + (dec ? 1 : 0);
     if (d.length !== size) throw new Error(`expected ${size} bytes of data, got ${d.length}`);
@@ -51,6 +55,14 @@
           args.authority = b58encode(d.slice(2, 34));
         } else if (ext === "PermissionedBurn") args = amount(d, 2, sub === "BurnChecked");
         else if (d.length !== 2) throw new Error(`expected 2 bytes of data, got ${d.length}`);
+      } else if (ext === "TransferFee") {
+        if (sub === "TransferCheckedWithFee") {
+          if (d.length !== 19) throw new Error(`expected 19 bytes of data, got ${d.length}`);
+          args = { amount: u64(d, 2), decimals: d[10], fee: u64(d, 11) };
+        } else if (sub === "SetTransferFee") {
+          if (d.length !== 12) throw new Error(`expected 12 bytes of data, got ${d.length}`);
+          args = { basis_points: new DataView(d.buffer, d.byteOffset).getUint16(2, true), maximum_fee: u64(d, 4) };
+        }
       }
       return { instruction: `${ext}.${sub}`, args };
     }

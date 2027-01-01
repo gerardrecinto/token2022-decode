@@ -103,5 +103,17 @@ def decode(data: bytes) -> dict:
                 args["authority"] = b58encode(data[2:34])
             elif len(data) != 2:
                 raise ValueError("expected 2 bytes of data, got %d" % len(data))
+        elif ext == "TransferFee":
+            if sub == "TransferCheckedWithFee":
+                if len(data) != 19:
+                    raise ValueError("expected 19 bytes of data, got %d" % len(data))
+                args["amount"] = struct.unpack_from("<Q", data, 2)[0]
+                args["decimals"] = data[10]
+                args["fee"] = struct.unpack_from("<Q", data, 11)[0]
+            elif sub == "SetTransferFee":
+                if len(data) != 12:
+                    raise ValueError("expected 12 bytes of data, got %d" % len(data))
+                args["basis_points"] = struct.unpack_from("<H", data, 2)[0]
+                args["maximum_fee"] = struct.unpack_from("<Q", data, 4)[0]
         return {"instruction": f"{ext}.{sub}", "args": args}
     raise ValueError(f"unsupported instruction tag {tag}")

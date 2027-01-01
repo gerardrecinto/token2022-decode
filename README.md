@@ -21,7 +21,7 @@ No install and no dependencies. Python 3.8 or newer. Input is hex (with or witho
 
 - Core token instructions: Transfer, Approve, MintTo, Burn, TransferChecked, MintToChecked, BurnChecked (amount and decimals).
 - Extension instructions by name: TransferFee, DefaultAccountState, MemoTransfer, InterestBearingMint, CpiGuard, TransferHook, MetadataPointer, GroupPointer, GroupMemberPointer, ScaledUiAmount, Pausable, PermissionedBurn.
-- Arguments for PermissionedBurn (Initialize, Burn, BurnChecked) and Pausable (Initialize, Pause, Resume).
+- Arguments for PermissionedBurn (Initialize, Burn, BurnChecked), Pausable (Initialize, Pause, Resume) and TransferFee (TransferCheckedWithFee, SetTransferFee).
 
 Other extension instructions are named but their arguments are not decoded. Data with the wrong length for its instruction is rejected with a message, not guessed at.
 

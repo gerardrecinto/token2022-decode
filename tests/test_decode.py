@@ -24,6 +24,32 @@ class Decode(unittest.TestCase):
     def test_pausable(self):
         self.assertEqual(decode(bytes([44, 1]))["instruction"], "Pausable.Pause")
 
+    def test_transfer_checked_with_fee(self):
+        r = decode(parse_input("1a010065cd1d0000000005103bcd0000000000"))
+        self.assertEqual(
+            r,
+            {
+                "instruction": "TransferFee.TransferCheckedWithFee",
+                "args": {"amount": 500000000, "decimals": 5, "fee": 13450000},
+            },
+        )
+
+    def test_set_transfer_fee(self):
+        r = decode(bytes([26, 5]) + (1000).to_bytes(2, "little") + (100_000_000).to_bytes(8, "little"))
+        self.assertEqual(
+            r,
+            {
+                "instruction": "TransferFee.SetTransferFee",
+                "args": {"basis_points": 1000, "maximum_fee": 100000000},
+            },
+        )
+
+    def test_transfer_fee_bad_length(self):
+        with self.assertRaisesRegex(ValueError, "expected 19 bytes"):
+            decode(bytes([26, 1]) + bytes(16))
+        with self.assertRaisesRegex(ValueError, "expected 12 bytes"):
+            decode(bytes([26, 5]) + bytes(9))
+
     def test_bad_length(self):
         with self.assertRaises(ValueError):
             decode(bytes([46, 1, 1]))
